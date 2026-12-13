@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- Add a search to the errors list that matches each error's message and its occurrences' context, within the tab being viewed ([@namolnad](https://github.com/fractaledmind/solid_errors/pull/127))
+
 ## [0.10.0] - 2026-12-12
 
 - Add `fingerprint` to choose what an error is grouped by, and record the message each occurrence was raised with in its context ([@namolnad](https://github.com/fractaledmind/solid_errors/pull/121))
