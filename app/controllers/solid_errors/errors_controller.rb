@@ -4,13 +4,14 @@ module SolidErrors
 
     before_action :set_error, only: %i[show update destroy]
 
-    helper_method :error_scope
+    helper_method :error_scope, :search_query
 
     # GET /errors
     def index
       errors_table = Error.arel_table
       occurrences_table = Occurrence.arel_table
       query_scope = error_scope.resolved? ? Error.resolved : Error.unresolved
+      query_scope = query_scope.search(search_query) if search_query
       @errors = query_scope
         .joins(:occurrences)
         .select(errors_table[Arel.star],
@@ -62,6 +63,10 @@ module SolidErrors
 
     def error_scope
       ActiveSupport::StringInquirer.new(params[:scope] || "unresolved")
+    end
+
+    def search_query
+      params[:q].to_s.strip.presence
     end
   end
 end

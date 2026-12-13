@@ -101,6 +101,31 @@ class SolidErrors::ErrorsControllerTest < ActionDispatch::IntegrationTest
     I18n.locale = locale
   end
 
+  test "searching lists only the matching errors in the tab being viewed" do
+    Rails.error.report(StandardError.new("upstream failed"), context: {request_id: "req_def456"})
+    Rails.error.report(StandardError.new("resolved failure"), context: {request_id: "req_def456"})
+    SolidErrors::Error.find_by(message: "resolved failure").update!(resolved_at: Time.current)
+
+    get solid_errors.errors_path(q: "req_def456")
+    assert_equal ["upstream failed"], listed_messages
+
+    get solid_errors.errors_path(scope: :resolved, q: "req_def456")
+    assert_equal ["resolved failure"], listed_messages
+  end
+
+  test "a search lists an error once however many of its occurrences match" do
+    get solid_errors.errors_path(q: "OOF")
+
+    assert_equal ["oof"], listed_messages
+  end
+
+  test "the search is kept in the search box and across the tabs" do
+    get solid_errors.errors_path(q: "oof")
+
+    assert_select "input[name=q][value=oof]"
+    assert_select "nav[aria-label=Tabs] a[href='#{solid_errors.errors_path(scope: :resolved, q: "oof")}']"
+  end
+
   private
 
   def report_errors(count)
@@ -109,6 +134,10 @@ class SolidErrors::ErrorsControllerTest < ActionDispatch::IntegrationTest
     rescue => error
       Rails.error.report(error)
     end
+  end
+
+  def listed_messages
+    css_select("tbody pre").map { |pre| pre.text.strip }
   end
 
   def pagination_hrefs
