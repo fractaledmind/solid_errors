@@ -1,6 +1,6 @@
 require "test_helper"
 
-class SolidErrors::Api::ErrorsControllerTest < ActionDispatch::IntegrationTest
+class SolidErrors::Remote::ErrorsControllerTest < ActionDispatch::IntegrationTest
   setup do
     SolidErrors.api_key = "secret"
     report_error("oof")
