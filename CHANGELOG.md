@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- Add a form on the error page to rename an error, which changes the name the dashboard and emails use, not how its occurrences are grouped ([@namolnad](https://github.com/fractaledmind/solid_errors/pull/126))
+
 ## [0.10.0] - 2026-12-12
 
 - Add `fingerprint` to choose what an error is grouped by, and record the message each occurrence was raised with in its context ([@namolnad](https://github.com/fractaledmind/solid_errors/pull/121))
