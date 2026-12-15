@@ -5,11 +5,13 @@ class SolidErrors::SubscriberTest < ActiveSupport::TestCase
 
   setup do
     @default_fingerprint = SolidErrors.fingerprint
+    @default_ignore_if = SolidErrors.ignore_if
   end
 
   teardown do
     SolidErrors.ignored_errors = []
     SolidErrors.fingerprint = @default_fingerprint
+    SolidErrors.ignore_if = @default_ignore_if
   end
 
   test "errors named in ignored_errors are not recorded while others are" do
@@ -31,6 +33,36 @@ class SolidErrors::SubscriberTest < ActiveSupport::TestCase
 
   test "the built-in ignored errors still apply alongside ignored_errors" do
     SolidErrors.ignored_errors = [CustomError.name]
+
+    Rails.error.report(ActiveRecord::RecordNotFound.new("ignored"))
+
+    assert_empty SolidErrors::Error.all
+  end
+
+  test "ignore_if leaves an error unrecorded by the context it was reported with" do
+    SolidErrors.ignore_if = ->(error:, context:, source:) { context[:confidential] }
+
+    Rails.error.report(StandardError.new("ignored"), context: {confidential: true})
+    Rails.error.report(StandardError.new("recorded"))
+
+    assert_equal ["recorded"], SolidErrors::Error.pluck(:message)
+  end
+
+  test "ignore_if sees context set for the whole execution, and the error and source" do
+    seen = nil
+    SolidErrors.ignore_if = ->(error:, context:, source:) { seen = [error.message, context[:tenant], source] }
+
+    Rails.error.set_context(tenant: "acme")
+    Rails.error.report(StandardError.new("boom"), source: "billing")
+
+    assert_equal ["boom", "acme", "billing"], seen
+    assert_empty SolidErrors::Error.all
+  ensure
+    ActiveSupport::ExecutionContext.clear
+  end
+
+  test "ignore_if does not bring back what is ignored by class" do
+    SolidErrors.ignore_if = ->(error:, context:, source:) { false }
 
     Rails.error.report(ActiveRecord::RecordNotFound.new("ignored"))
 

@@ -22,6 +22,9 @@ module SolidErrors
   }
   mattr_accessor :destroy_after
   mattr_accessor :ignored_errors, default: []
+  # Whether to leave a reported error unrecorded, for what its class can't tell. Called with the exception and the
+  # context and source it was reported with
+  mattr_accessor :ignore_if, default: ->(error:, context:, source:) { false }
   # What an error is grouped by: occurrences whose text is the same are one error. Called with the exception and the
   # attributes stored for it; the default is the class, message, severity and source, as every version before it
   mattr_accessor :fingerprint, default: ->(error:, attributes:) {

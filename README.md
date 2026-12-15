@@ -191,6 +191,7 @@ You can configure Solid Errors via the Rails configuration object, under the `so
 * `destroy_after` - If set, Solid Errors will periodically destroy resolved records that are older than the value specified. See [Automatically destroying old records](#automatically-destroying-old-records) for more information.
 * `record_params` / `record_arguments` - Whether to record request params and job arguments with each occurrence. Both default to `false`. See [What each occurrence records](#what-each-occurrence-records).
 * `ignored_errors` - Error classes, or their names, to never record, in addition to the built-in list in `SolidErrors::Subscriber::IGNORED_ERRORS`. For example, `config.solid_errors.ignored_errors = ["ActiveStorage::FileNotFoundError"]`.
+* `ignore_if` - A proc that returns whether to leave an error unrecorded, for when its class isn't enough to tell. It is called with the exception, and the context and source it was reported with. For example, `config.solid_errors.ignore_if = ->(error:, context:, source:) { context[:confidential] }` never records what your app reports with `Rails.error.set_context(confidential: true)`.
 * `fingerprint` - A proc that returns what an error is grouped by. See [Grouping occurrences into errors](#grouping-occurrences-into-errors) for more information.
 
 #### Grouping occurrences into errors
