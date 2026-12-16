@@ -23,7 +23,7 @@ module SolidErrors
 
     def report(error, handled:, severity:, context:, source: nil)
       return if ignore_by_class?(error.class.name)
-      return if SolidErrors.ignore_if.call(error: error, context: context, source: source)
+      return if SolidErrors.ignore_if.call(error: error, handled: handled, severity: severity, context: context, source: source)
 
       error_attributes = {
         exception_class: error.class.name,

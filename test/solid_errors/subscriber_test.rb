@@ -40,7 +40,7 @@ class SolidErrors::SubscriberTest < ActiveSupport::TestCase
   end
 
   test "ignore_if leaves an error unrecorded by the context it was reported with" do
-    SolidErrors.ignore_if = ->(error:, context:, source:) { context[:confidential] }
+    SolidErrors.ignore_if = ->(context:, **) { context[:confidential] }
 
     Rails.error.report(StandardError.new("ignored"), context: {confidential: true})
     Rails.error.report(StandardError.new("recorded"))
@@ -48,25 +48,36 @@ class SolidErrors::SubscriberTest < ActiveSupport::TestCase
     assert_equal ["recorded"], SolidErrors::Error.pluck(:message)
   end
 
-  test "ignore_if sees context set for the whole execution, and the error and source" do
+  test "ignore_if sees context set for the whole execution, and the error and everything it was reported with" do
     seen = nil
-    SolidErrors.ignore_if = ->(error:, context:, source:) { seen = [error.message, context[:tenant], source] }
+    SolidErrors.ignore_if = ->(error:, handled:, severity:, context:, source:) {
+      seen = [error.message, handled, severity, context[:tenant], source]
+    }
 
     Rails.error.set_context(tenant: "acme")
-    Rails.error.report(StandardError.new("boom"), source: "billing")
+    Rails.error.report(StandardError.new("boom"), handled: false, severity: :error, source: "billing")
 
-    assert_equal ["boom", "acme", "billing"], seen
+    assert_equal ["boom", false, :error, "acme", "billing"], seen
     assert_empty SolidErrors::Error.all
   ensure
     ActiveSupport::ExecutionContext.clear
   end
 
   test "ignore_if does not bring back what is ignored by class" do
-    SolidErrors.ignore_if = ->(error:, context:, source:) { false }
+    SolidErrors.ignore_if = ->(**) { false }
 
     Rails.error.report(ActiveRecord::RecordNotFound.new("ignored"))
 
     assert_empty SolidErrors::Error.all
+  end
+
+  test "ignore_if can leave errors unrecorded by severity" do
+    SolidErrors.ignore_if = ->(severity:, **) { severity == :info }
+
+    Rails.error.report(StandardError.new("ignored"), severity: :info)
+    Rails.error.report(StandardError.new("recorded"), severity: :warning)
+
+    assert_equal ["recorded"], SolidErrors::Error.pluck(:message)
   end
 
   test "the default fingerprint is the one earlier versions computed, so upgrading regroups nothing" do
