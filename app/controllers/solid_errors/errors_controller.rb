@@ -29,8 +29,13 @@ module SolidErrors
 
     # PATCH/PUT /errors/1
     def update
-      @error.update!(error_params)
-      redirect_to errors_path, notice: "Error marked as resolved."
+      if !@error.update(error_params)
+        redirect_to error_path(@error), alert: @error.errors.full_messages.to_sentence
+      elsif error_params.key?(:message)
+        redirect_to error_path(@error), notice: "Error renamed."
+      else
+        redirect_to errors_path, notice: "Error marked as resolved."
+      end
     end
 
     # DELETE /errors/1
@@ -47,7 +52,7 @@ module SolidErrors
 
     # Only allow a list of trusted parameters through.
     def error_params
-      params.require(:error).permit(:resolved_at)
+      params.require(:error).permit(:resolved_at, :message)
     end
 
     def set_error
