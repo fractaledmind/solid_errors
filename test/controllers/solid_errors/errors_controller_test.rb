@@ -101,6 +101,37 @@ class SolidErrors::ErrorsControllerTest < ActionDispatch::IntegrationTest
     I18n.locale = locale
   end
 
+  test "renaming an error changes its message and nothing else" do
+    patch solid_errors.error_path(@error), params: {error: {message: "upstream failed"}}
+
+    assert_redirected_to solid_errors.error_path(@error)
+    assert_equal "upstream failed", @error.reload.message
+    assert_nil @error.resolved_at
+  end
+
+  test "a blank name is refused and the message is unchanged" do
+    patch solid_errors.error_path(@error), params: {error: {message: " "}}
+
+    assert_redirected_to solid_errors.error_path(@error)
+    assert_equal "Message can't be blank", flash[:alert]
+    assert_equal "oof", @error.reload.message
+  end
+
+  test "renaming ignores every attribute other than the message" do
+    unchanged = @error.slice(:fingerprint, :exception_class, :severity)
+
+    patch solid_errors.error_path(@error), params: {error: {message: "renamed", fingerprint: "0" * 64, exception_class: "Other", severity: "info"}}
+
+    assert_equal "renamed", @error.reload.message
+    assert_equal unchanged, @error.slice(:fingerprint, :exception_class, :severity)
+  end
+
+  test "the error page offers to rename it" do
+    get solid_errors.error_path(@error)
+
+    assert_select "form[action='#{solid_errors.error_path(@error)}'] input[name='error[message]'][value='oof']"
+  end
+
   private
 
   def report_errors(count)
