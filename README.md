@@ -102,6 +102,8 @@ before_action { Rails.error.set_context(request_url: request.original_url, param
 ```
 The additional context information will be automatically displayed on the occurence details page.
 
+The search box on the errors list finds the errors in the tab you are viewing whose message, or any of whose occurrences' context, contains the text, ignoring case. So an id that only one occurrence recorded, such as a request id in its `message`, finds the error it was grouped into.
+
 Please consult the [official guides](https://guides.rubyonrails.org/error_reporting.html) for an introduction to the error reporting API.
 
 There are intentionally few features; you can view and resolve errors. That’s it. The goal is to provide a simple, lightweight, and performant solution for tracking exceptions in your Rails application. If you need more features, you should probably use a 3rd party service like [Honeybadger](https://www.honeybadger.io/), whose MIT-licensed [Ruby agent gem](https://github.com/honeybadger-io/honeybadger-ruby) provided a couple of critical pieces of code for this project.
@@ -208,6 +210,8 @@ config.solid_errors.fingerprint = ->(error:, attributes:) {
 ```
 
 Only the grouping changes. The error keeps the message it was first reported with, and every occurrence records the message it was raised with in its context, so each id is still there to look up. Without the setting, errors are grouped exactly as before, so upgrading never regroups existing errors. Setting it does: an error recorded before then gets a new fingerprint, so its next occurrence starts a new error.
+
+To give a grouped error a better name than the message it was first reported with, rename it from its page in the dashboard, for example from `upstream failed (req_abc123)` to `upstream failed`. The dashboard and later emails use the new name. Renaming doesn't merge errors or change what is grouped into one, which is the `fingerprint` proc's job: the fingerprint is computed from each exception as it is reported, never from the stored message, so new occurrences keep landing on the renamed error. The original message is still in the first occurrence's context, as `message`.
 
 ### Database Configuration
 

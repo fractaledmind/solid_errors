@@ -4,13 +4,14 @@ module SolidErrors
 
     before_action :set_error, only: %i[show update destroy]
 
-    helper_method :error_scope
+    helper_method :error_scope, :search_query
 
     # GET /errors
     def index
       errors_table = Error.arel_table
       occurrences_table = Occurrence.arel_table
       query_scope = error_scope.resolved? ? Error.resolved : Error.unresolved
+      query_scope = query_scope.search(search_query) if search_query
       @errors = query_scope
         .joins(:occurrences)
         .select(errors_table[Arel.star],
@@ -28,8 +29,13 @@ module SolidErrors
 
     # PATCH/PUT /errors/1
     def update
-      @error.update!(error_params)
-      redirect_to errors_path, notice: "Error marked as resolved."
+      if !@error.update(error_params)
+        redirect_to error_path(@error), alert: @error.errors.full_messages.to_sentence
+      elsif error_params.key?(:message)
+        redirect_to error_path(@error), notice: "Error renamed."
+      else
+        redirect_to errors_path, notice: "Error marked as resolved."
+      end
     end
 
     # DELETE /errors/1
@@ -46,7 +52,7 @@ module SolidErrors
 
     # Only allow a list of trusted parameters through.
     def error_params
-      params.require(:error).permit(:resolved_at)
+      params.require(:error).permit(:resolved_at, :message)
     end
 
     def set_error
@@ -62,6 +68,10 @@ module SolidErrors
 
     def error_scope
       ActiveSupport::StringInquirer.new(params[:scope] || "unresolved")
+    end
+
+    def search_query
+      params[:q].to_s.strip.presence
     end
   end
 end

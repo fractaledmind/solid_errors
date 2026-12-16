@@ -5,6 +5,12 @@ module SolidErrors
     # Adapters that report the json column as text (MariaDB) would otherwise store Hash#inspect
     attribute :context, :json
 
+    # The type to CAST the context to for matching it as text: json on SQLite and Postgres casts to TEXT, while MySQL
+    # has no CAST AS TEXT and casts its JSON to CHAR
+    def self.text_type
+      /mysql|trilogy/i.match?(connection_db_config.adapter) ? "CHAR" : "TEXT"
+    end
+
     # :created or :reopened, set by the subscriber when this occurrence opens its error
     attr_accessor :opens_error
 

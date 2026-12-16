@@ -121,4 +121,28 @@ class SolidErrors::SubscriberTest < ActiveSupport::TestCase
 
     assert_equal 2, SolidErrors::Error.sole.occurrences.count
   end
+
+  test "a renamed error keeps the occurrences of the exception it was reported for" do
+    Rails.error.report(StandardError.new("upstream failed (req_abc123)"))
+    SolidErrors::Error.sole.update!(message: "upstream failed")
+
+    Rails.error.report(StandardError.new("upstream failed (req_abc123)"))
+
+    assert_equal "upstream failed", SolidErrors::Error.sole.message
+    assert_equal 2, SolidErrors::Error.sole.occurrences.count
+  end
+
+  test "a renamed error keeps the occurrences its fingerprint proc groups into it" do
+    SolidErrors.fingerprint = ->(error:, attributes:) {
+      attributes.merge(message: attributes[:message].gsub(/\breq_\w+/, "req_*")).values.join
+    }
+    Rails.error.report(StandardError.new("upstream failed (req_abc123)"))
+    SolidErrors::Error.sole.update!(message: "upstream failed")
+
+    Rails.error.report(StandardError.new("upstream failed (req_def456)"))
+
+    messages = SolidErrors::Error.sole.occurrences.order(:id).map { |occurrence| occurrence.context["message"] }
+    assert_equal "upstream failed", SolidErrors::Error.sole.message
+    assert_equal ["upstream failed (req_abc123)", "upstream failed (req_def456)"], messages
+  end
 end
