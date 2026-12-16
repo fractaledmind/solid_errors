@@ -3,14 +3,14 @@
     Errors
   </h1>
   <nav class="-mb-px flex space-x-8" aria-label="Tabs">
-    <%= link_to errors_path(scope: :unresolved), class: class_names(
+    <%= link_to errors_path(scope: :unresolved, q: search_query), class: class_names(
           "inline-flex items-center border-b-2 px-1 py-4 text-sm font-medium",
           "border-blue-500 text-blue-500" => !error_scope.resolved?,
           "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700" => error_scope.resolved?) do %>
       <span class="mr-2"><%= SolidErrors::Error::STATUS_TO_EMOJI[:unresolved] %></span>
       <span>Unresolved</span>
     <% end %>
-    <%= link_to errors_path(scope: :resolved), class: class_names(
+    <%= link_to errors_path(scope: :resolved, q: search_query), class: class_names(
           "inline-flex items-center border-b-2 px-1 py-4 text-sm font-medium",
           "border-blue-500 text-blue-500" => error_scope.resolved?,
           "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700" => !error_scope.resolved?) do %>
@@ -19,6 +19,13 @@
     <% end %>
   </nav>
 </div>
+
+<%= form_with url: errors_path, method: :get, class: "mb-6 flex items-center gap-2" do |form| %>
+  <%= form.hidden_field :scope, value: error_scope %>
+  <%= form.label :q, "Search", class: "sr-only" %>
+  <%= form.search_field :q, value: search_query, placeholder: "Search messages and occurrence context", class: "flex-1 border border-gray-300 rounded-lg py-2 px-3" %>
+  <%= form.submit "Search", name: nil, class: "inline-flex items-center justify-center gap-2 font-medium cursor-pointer border rounded-lg py-2 px-5 bg-gray-100 text-initial border-gray-300 hover:ring-gray-200 hover:ring-8" %>
+<% end %>
 
 <table class="min-w-full divide-y divide-gray-300">
   <thead>

@@ -31,6 +31,15 @@ module SolidErrors
 
     scope :resolved, -> { where.not(resolved_at: nil) }
     scope :unresolved, -> { where(resolved_at: nil) }
+    # Errors whose message, or any of whose occurrences' context, contains the text, ignoring case. LOWER on both
+    # sides rather than ILIKE, so one query works on every adapter; ! escapes the wildcards, as backslash would itself
+    # need escaping in MySQL's string literals. The context is matched as its stored JSON text, keys included
+    scope :search, ->(text) {
+      pattern = "%#{sanitize_sql_like(text, "!")}%"
+      occurrences = Occurrence.where(Occurrence.arel_table[:error_id].eq(arel_table[:id]))
+        .where("LOWER(CAST(#{Occurrence.quoted_table_name}.context AS #{Occurrence.text_type})) LIKE LOWER(?) ESCAPE '!'", pattern)
+      where("LOWER(#{quoted_table_name}.message) LIKE LOWER(?) ESCAPE '!'", pattern).or(where(occurrences.arel.exists))
+    }
 
     after_update_commit :publish_resolved, if: -> { saved_change_to_resolved_at? && resolved? }
 
