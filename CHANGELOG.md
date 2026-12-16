@@ -2,6 +2,7 @@
 
 - Add a form on the error page to rename an error, which changes the name the dashboard and emails use, not how its occurrences are grouped ([@namolnad](https://github.com/fractaledmind/solid_errors/pull/126))
 - Add a search to the errors list that matches each error's message and its occurrences' context, within the tab being viewed ([@namolnad](https://github.com/fractaledmind/solid_errors/pull/127))
+- Add `ignore_if` to leave an error unrecorded by what it was reported with, such as its context or severity, not only its class ([@yshmarov](https://github.com/fractaledmind/solid_errors/pull/128))
 
 ## [0.10.0] - 2026-12-12
 
