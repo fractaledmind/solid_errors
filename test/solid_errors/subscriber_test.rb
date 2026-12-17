@@ -80,6 +80,24 @@ class SolidErrors::SubscriberTest < ActiveSupport::TestCase
     assert_equal ["recorded"], SolidErrors::Error.pluck(:message)
   end
 
+  test "an error raised with an empty message is recorded under its class name" do
+    Rails.error.report(ArgumentError.new(""))
+    Rails.error.report(ArgumentError.new(" \n"))
+
+    error = SolidErrors::Error.sole
+    assert_equal "ArgumentError", error.message
+    assert_equal 2, error.occurrences.count
+  end
+
+  test "an error is recorded when its message or context has bytes that are not valid UTF-8" do
+    Rails.error.report(StandardError.new("caf\u00e9 \xff"), context: {line: "name;\xff"})
+    Rails.error.report(StandardError.new("caf\u00e9 \xfe".b))
+    Rails.error.report(StandardError.new("caf\u00e9".encode("ISO-8859-1")))
+
+    assert_equal ["caf\u00e9 \ufffd", "caf\u00e9"], SolidErrors::Error.order(:id).pluck(:message)
+    assert_equal "name;\ufffd", SolidErrors::Occurrence.first.context["line"]
+  end
+
   test "the default fingerprint is the one earlier versions computed, so upgrading regroups nothing" do
     Rails.error.report(StandardError.new("boom"), severity: :error, source: "application.job")
 

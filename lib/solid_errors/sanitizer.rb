@@ -93,9 +93,16 @@ module SolidErrors
     end
 
     def sanitize_string(string)
+      string = valid_utf8(string)
       string = string.gsub(/#<(.*?):0x.*?>/, '#<\1>') # remove object_id
       return string unless string.respond_to?(:size) && string.size > MAX_STRING_SIZE
       string[0...MAX_STRING_SIZE] + TRUNCATED
+    end
+
+    # Bytes that aren't valid UTF-8, from an uploaded file for example, can't be matched or stored
+    def valid_utf8(string)
+      string = string.dup.force_encoding(Encoding::UTF_8) if string.encoding == Encoding::BINARY
+      string.encode(Encoding::UTF_8, invalid: :replace, undef: :replace)
     end
 
     def inspected?(string)
