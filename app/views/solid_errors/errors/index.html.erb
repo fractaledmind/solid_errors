@@ -43,3 +43,10 @@
     <%= render partial: "solid_errors/errors/row", collection: @errors, as: :error %>
   </tbody>
 </table>
+
+<% if @page.pages > 1 %>
+  <div class="flex justify-between items-center mt-4">
+    <p><strong><%= @page.from %>-<%= @page.to %></strong> of <strong><%= @page.count %></strong></p>
+    <%= render "solid_errors/shared/pages", page: @page, query: {scope: error_scope, q: search_query, items: params[:items]} %>
+  </div>
+<% end %>
