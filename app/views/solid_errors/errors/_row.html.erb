@@ -1,6 +1,6 @@
 <%# locals: (error:) -%>
-<tr class="even:bg-gray-50 align-top">
-  <td scope="col" class="whitespace-wrap py-4 pl-4 pr-3 font-medium text-gray-900 sm:pl-3">
+<tr class="even:bg-gray-50 align-top flex flex-wrap items-baseline sm:table-row">
+  <td scope="col" class="w-full sm:w-auto whitespace-wrap py-4 pl-4 pr-3 font-medium text-gray-900 sm:pl-3">
     <div>
       <%= error.severity_emoji %>
       <%= link_to error_path(error), class: "text-blue-400 underline inline-flex items-baseline gap-1" do %>
@@ -12,15 +12,17 @@
     <pre class="whitespace-pre-wrap ml-6 mt-4"><%= error.message %></pre>
   </td>
   <td scope="col" class="whitespace-nowrap px-3 py-4 pt-7 text-gray-500 text-right">
+    <span class="sm:hidden">Count</span>
     <%= error.occurrences_count %>
   </td>
   <td scope="col" class="whitespace-nowrap px-3 py-4 pt-7 text-gray-500 text-right">
     <% last_seen_at = error.recent_occurrence.is_a?(String) ? DateTime.strptime(error.recent_occurrence, "%Y-%m-%d %H:%M:%S.%N") : error.recent_occurrence %>
+    <span class="sm:hidden">Last</span>
     <abbr title="<%= last_seen_at.iso8601 %>" class="cursor-help">
       <%= time_tag last_seen_at, time_ago_in_words(last_seen_at, scope: 'datetime.distance_in_words.short') %>
     </abbr>
   </td>
-  <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-3">
+  <td class="ml-auto relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-3">
     <% if error.resolved? %>
       <%= render 'solid_errors/errors/delete_button', error: error %>
     <% else %>

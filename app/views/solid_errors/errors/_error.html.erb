@@ -2,14 +2,14 @@
 
 <%= tag.section id: dom_id(error), class: "space-y-6" do %>
   <div class="flex justify-between items-center">
-    <%= tag.h1 class: "font-bold flex items-center text-2xl gap-2" do %>
+    <%= tag.h1 class: "font-bold flex flex-wrap sm:flex-nowrap items-center text-2xl gap-2" do %>
       <%= error.severity_emoji %>
       <code><%= error.exception_class %></code>
       from
       <em><code><%= error.source %></code></em>
     <% end %>
 
-    <small class="text-base">
+    <small class="text-base whitespace-nowrap">
       #<code><%= error.id %></code>
     </small>
   </div>
@@ -17,7 +17,7 @@
   <pre class="whitespace-pre-wrap"><%= error.message %></pre>
   <%= render "solid_errors/errors/rename_form", error: error if show_actions %>
 
-  <dl class="flex-1 grid grid-cols-2 gap-x-4">
+  <dl class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-x-4">
     <div class="flex items-center justify-between flex-wrap gap-x-2">
       <dt class="font-bold">
         <%= SolidErrors::Error.human_attribute_name(:severity) %>

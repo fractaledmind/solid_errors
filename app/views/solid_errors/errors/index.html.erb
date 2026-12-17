@@ -27,8 +27,8 @@
   <%= form.submit "Search", name: nil, class: "inline-flex items-center justify-center gap-2 font-medium cursor-pointer border rounded-lg py-2 px-5 bg-gray-100 text-initial border-gray-300 hover:ring-gray-200 hover:ring-8" %>
 <% end %>
 
-<table class="min-w-full divide-y divide-gray-300">
-  <thead>
+<table class="min-w-full divide-y divide-gray-300 sm:wrap-normal">
+  <thead class="hidden sm:table-header-group">
     <tr>
       <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-3">Error</th>
       <th scope="col" class="px-3 py-3.5 text-right text-sm font-semibold text-gray-900">Count</th>
