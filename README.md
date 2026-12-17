@@ -174,6 +174,20 @@ Any Active Record object in the context is stored as its [GlobalID](https://gith
 
 Errors raised in background jobs reach Solid Errors when your job backend runs jobs inside the Rails executor, as Solid Queue, Sidekiq and GoodJob do. You don't need any extra setup for this.
 
+#### Keeping user content out of messages
+
+An exception's message can quote what a user entered. A failed `NOT NULL` constraint on PostgreSQL, for example, includes the failing row. Set `recorded_message` to record something else:
+
+```ruby
+config.solid_errors.recorded_message = ->(error:, context:, **) {
+  context[:confidential] ? "Message withheld" : error.message
+}
+```
+
+It is called with the exception and what it was reported with: `handled`, `severity`, `context` and `source`. Take the keywords you use and `**` for the rest, so the proc keeps working if more are added. It must return text, because an error without a message isn't recorded.
+
+What it returns is stored with the error and the occurrence, and is what emails and the default `fingerprint` use. With one fixed text, errors of the same class, severity and source are therefore grouped into one. Include something that tells them apart, such as the line that raised them, or set your own `fingerprint`, which still receives the original exception. The backtrace and the rest of the context are recorded as before.
+
 ### Configuration
 
 You can configure Solid Errors via the Rails configuration object, under the `solid_errors` key. Currently, the following configuration options are available:
@@ -194,6 +208,7 @@ You can configure Solid Errors via the Rails configuration object, under the `so
 * `record_params` / `record_arguments` - Whether to record request params and job arguments with each occurrence. Both default to `false`. See [What each occurrence records](#what-each-occurrence-records).
 * `ignored_errors` - Error classes, or their names, to never record, in addition to the built-in list in `SolidErrors::Subscriber::IGNORED_ERRORS`. For example, `config.solid_errors.ignored_errors = ["ActiveStorage::FileNotFoundError"]`.
 * `ignore_if` - A proc that returns whether to leave an error unrecorded, for when its class isn't enough to tell. It is called with the exception and what it was reported with: `handled`, `severity`, `context` and `source`. Take the keywords you use and `**` for the rest, so the proc keeps working if more are added. For example, `config.solid_errors.ignore_if = ->(context:, **) { context[:confidential] }` never records what your app reports with `Rails.error.set_context(confidential: true)`.
+* `recorded_message` - A proc that returns the message to record for an error, in place of the exception's own. See [Keeping user content out of messages](#keeping-user-content-out-of-messages) for more information.
 * `fingerprint` - A proc that returns what an error is grouped by. See [Grouping occurrences into errors](#grouping-occurrences-into-errors) for more information.
 
 #### Grouping occurrences into errors
