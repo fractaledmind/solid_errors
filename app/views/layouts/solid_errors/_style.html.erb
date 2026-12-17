@@ -625,6 +625,10 @@
     margin-left: 1.5rem
   }
 
+  .ml-auto{
+    margin-left: auto
+  }
+
   .mr-2{
     margin-right: 0.5rem
   }
@@ -649,6 +653,10 @@
     display: inline-flex
   }
 
+  .hidden{
+    display: none
+  }
+
   .table{
     display: table
   }
@@ -663,6 +671,10 @@
 
   .h-full{
     height: 100%
+  }
+
+  .w-full{
+    width: 100%
   }
 
   .min-w-full{
@@ -683,6 +695,10 @@
 
   .select-none{
     user-select: none
+  }
+
+  .grid-cols-1{
+    grid-template-columns: repeat(1, minmax(0, 1fr))
   }
 
   .grid-cols-2{
@@ -770,6 +786,10 @@
 
   .overflow-auto{
     overflow: auto
+  }
+
+  .wrap-anywhere{
+    overflow-wrap: anywhere
   }
 
   .whitespace-nowrap{
@@ -892,6 +912,11 @@
   .px-3{
     padding-left: 0.75rem;
     padding-right: 0.75rem
+  }
+
+  .px-4{
+    padding-left: 1rem;
+    padding-right: 1rem
   }
 
   .px-5{
@@ -1173,6 +1198,34 @@
       margin-right: 0px
     }
 
+    .sm\:hidden{
+      display: none
+    }
+
+    .sm\:table-row{
+      display: table-row
+    }
+
+    .sm\:table-header-group{
+      display: table-header-group
+    }
+
+    .sm\:w-auto{
+      width: auto
+    }
+
+    .sm\:grid-cols-2{
+      grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+
+    .sm\:flex-nowrap{
+      flex-wrap: nowrap
+    }
+
+    .sm\:wrap-normal{
+      overflow-wrap: normal
+    }
+
     .sm\:rounded-md{
       border-radius: 0.375rem
     }
@@ -1180,6 +1233,11 @@
     .sm\:rounded-t-lg{
       border-top-left-radius: 0.5rem;
       border-top-right-radius: 0.5rem
+    }
+
+    .sm\:px-0{
+      padding-left: 0px;
+      padding-right: 0px
     }
 
     .sm\:pl-3{
