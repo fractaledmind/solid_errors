@@ -25,10 +25,11 @@ module SolidErrors
       return if ignore_by_class?(error.class.name)
       return if SolidErrors.ignore_if.call(error: error, handled: handled, severity: severity, context: context, source: source)
 
+      message = SolidErrors.recorded_message.call(error: error, handled: handled, severity: severity, context: context, source: source)
       error_attributes = {
         exception_class: error.class.name,
         # As Ruby does for an exception raised without a message; an error can't be saved with a blank one
-        message: s(error.message).presence || error.class.name,
+        message: s(message).presence || error.class.name,
         severity: severity,
         source: source
       }
@@ -44,8 +45,8 @@ module SolidErrors
       SolidErrors::Occurrence.create(
         error_id: record.id,
         backtrace: error.backtrace&.join("\n"),
-        # The message as raised, which the error keeps only for the occurrence that created it
-        context: s({message: error.message}.merge(readable_context(context))),
+        # This occurrence's own message, which the error keeps only for the occurrence that created it
+        context: s({message: message}.merge(readable_context(context))),
         opens_error: opens_error
       )
     end
