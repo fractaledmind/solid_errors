@@ -101,6 +101,16 @@ class SolidErrors::ErrorsControllerTest < ActionDispatch::IntegrationTest
     I18n.locale = locale
   end
 
+  test "the errors list renders an error last seen on a whole second" do
+    # SQLite returns the latest occurrence's time as text, without a fraction when there is none
+    @error.occurrences.update_all(created_at: Time.utc(2026, 1, 2, 3, 4, 5))
+
+    get solid_errors.errors_path
+
+    assert_response :success
+    assert_select "abbr[title='2026-01-02T03:04:05+00:00']"
+  end
+
   test "searching lists only the matching errors in the tab being viewed" do
     Rails.error.report(StandardError.new("upstream failed"), context: {request_id: "req_def456"})
     Rails.error.report(StandardError.new("resolved failure"), context: {request_id: "req_def456"})
