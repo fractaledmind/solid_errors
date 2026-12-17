@@ -27,7 +27,8 @@ module SolidErrors
 
       error_attributes = {
         exception_class: error.class.name,
-        message: s(error.message),
+        # As Ruby does for an exception raised without a message; an error can't be saved with a blank one
+        message: s(error.message).presence || error.class.name,
         severity: severity,
         source: source
       }

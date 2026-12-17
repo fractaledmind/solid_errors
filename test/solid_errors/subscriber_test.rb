@@ -80,6 +80,15 @@ class SolidErrors::SubscriberTest < ActiveSupport::TestCase
     assert_equal ["recorded"], SolidErrors::Error.pluck(:message)
   end
 
+  test "an error raised with an empty message is recorded under its class name" do
+    Rails.error.report(ArgumentError.new(""))
+    Rails.error.report(ArgumentError.new(" \n"))
+
+    error = SolidErrors::Error.sole
+    assert_equal "ArgumentError", error.message
+    assert_equal 2, error.occurrences.count
+  end
+
   test "the default fingerprint is the one earlier versions computed, so upgrading regroups nothing" do
     Rails.error.report(StandardError.new("boom"), severity: :error, source: "application.job")
 
