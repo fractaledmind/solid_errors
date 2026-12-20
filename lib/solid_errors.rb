@@ -25,6 +25,9 @@ module SolidErrors
   # Whether to leave a reported error unrecorded, for what its class can't tell. Called with the exception and
   # everything it was reported with; take ** in a proc so keywords added later don't break it
   mattr_accessor :ignore_if, default: ->(error:, handled:, severity:, context:, source:) { false }
+  # The message recorded for a reported error, for apps whose exceptions quote user content. Called like ignore_if,
+  # after it; the default fingerprint and the notifications then use what this returns
+  mattr_accessor :recorded_message, default: ->(error:, handled:, severity:, context:, source:) { error.message }
   # What an error is grouped by: occurrences whose text is the same are one error. Called with the exception and the
   # attributes stored for it; the default is the class, message, severity and source, as every version before it
   mattr_accessor :fingerprint, default: ->(error:, attributes:) {

@@ -6,12 +6,14 @@ class SolidErrors::SubscriberTest < ActiveSupport::TestCase
   setup do
     @default_fingerprint = SolidErrors.fingerprint
     @default_ignore_if = SolidErrors.ignore_if
+    @default_recorded_message = SolidErrors.recorded_message
   end
 
   teardown do
     SolidErrors.ignored_errors = []
     SolidErrors.fingerprint = @default_fingerprint
     SolidErrors.ignore_if = @default_ignore_if
+    SolidErrors.recorded_message = @default_recorded_message
   end
 
   test "errors named in ignored_errors are not recorded while others are" do
@@ -96,6 +98,64 @@ class SolidErrors::SubscriberTest < ActiveSupport::TestCase
 
     assert_equal ["caf\u00e9 \ufffd", "caf\u00e9"], SolidErrors::Error.order(:id).pluck(:message)
     assert_equal "name;\ufffd", SolidErrors::Occurrence.first.context["line"]
+  end
+
+  test "a recorded_message proc keeps the exception's own message out of the error and its occurrence" do
+    SolidErrors.recorded_message = ->(error:, context:, **) { context[:confidential] ? "Message withheld" : error.message }
+
+    Rails.error.report(StandardError.new("Jane Doe is invalid"), context: {confidential: true})
+    Rails.error.report(StandardError.new("plain failure"))
+
+    assert_equal ["Message withheld", "plain failure"], SolidErrors::Error.order(:id).pluck(:message)
+    assert_equal ["Message withheld", "plain failure"], SolidErrors::Occurrence.order(:id).map { |occurrence| occurrence.context["message"] }
+    assert_no_match(/Jane Doe/, (SolidErrors::Error.all + SolidErrors::Occurrence.all).map(&:attributes).to_s)
+  end
+
+  test "the recorded_message proc sees the error and everything it was reported with" do
+    seen = nil
+    SolidErrors.recorded_message = ->(error:, handled:, severity:, context:, source:) {
+      seen = [error.message, handled, severity, context[:tenant], source]
+      "recorded"
+    }
+
+    Rails.error.report(StandardError.new("boom"), handled: false, severity: :error, context: {tenant: "acme"}, source: "billing")
+
+    assert_equal ["boom", false, :error, "acme", "billing"], seen
+  end
+
+  test "the default fingerprint groups by the recorded message, and a fingerprint proc still gets the exception" do
+    SolidErrors.recorded_message = ->(**) { "Message withheld" }
+    2.times { |n| Rails.error.report(StandardError.new("failure #{n}")) }
+
+    assert_equal 2, SolidErrors::Error.sole.occurrences.count
+
+    SolidErrors.fingerprint = ->(error:, attributes:) { error.message }
+    2.times { |n| Rails.error.report(StandardError.new("failure #{n}")) }
+
+    assert_equal 3, SolidErrors::Error.count
+  end
+
+  test "the recorded_message proc is not called for an error that is ignored" do
+    called = false
+    SolidErrors.recorded_message = ->(error:, **) {
+      called = true
+      error.message
+    }
+    SolidErrors.ignore_if = ->(**) { true }
+
+    Rails.error.report(StandardError.new("ignored"))
+
+    assert_not called
+  end
+
+  test "an error whose recorded_message is blank or nil is recorded under its class name" do
+    SolidErrors.recorded_message = ->(error:, **) { error.is_a?(ArgumentError) ? "" : nil }
+
+    Rails.error.report(ArgumentError.new("Jane Doe is invalid"))
+    Rails.error.report(KeyError.new("Jane Doe is missing"))
+
+    assert_equal ["ArgumentError", "KeyError"], SolidErrors::Error.order(:id).pluck(:message)
+    assert_no_match(/Jane Doe/, (SolidErrors::Error.all + SolidErrors::Occurrence.all).map(&:attributes).to_s)
   end
 
   test "the default fingerprint is the one earlier versions computed, so upgrading regroups nothing" do
