@@ -12,13 +12,15 @@ module SolidErrors
       occurrences_table = Occurrence.arel_table
       query_scope = error_scope.resolved? ? Error.resolved : Error.unresolved
       query_scope = query_scope.search(search_query) if search_query
+      query_scope = query_scope.joins(:occurrences)
+      @page = Page.new(query_scope.distinct, params)
       @errors = query_scope
-        .joins(:occurrences)
         .select(errors_table[Arel.star],
           occurrences_table[:created_at].maximum.as("recent_occurrence"),
           occurrences_table[:id].count.as("occurrences_count"))
         .group(errors_table[:id])
-        .order(recent_occurrence: :desc)
+        .order(recent_occurrence: :desc, id: :desc)
+        .offset(@page.offset).limit(@page.items)
     end
 
     # GET /errors/1

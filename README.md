@@ -491,9 +491,11 @@ app/views/
     │   ├── _row.html.erb
     │   ├── index.html.erb
     │   └── show.html.erb
-    └── occurrences
-        ├── _collection.html.erb
-        └── _occurrence.html.erb
+    ├── occurrences
+    │   ├── _collection.html.erb
+    │   └── _occurrence.html.erb
+    └── shared
+        └── _pages.html.erb
 ```
 
 You can always take control of the views by creating your own views and/or partials at these paths in your application. For example, if you wanted to overwrite the application layout, you could create a file at `app/views/layouts/solid_errors/application.html.erb`. If you wanted to remove the footer and the automatically disappearing flash messages, as one concrete example, you could define that file as:

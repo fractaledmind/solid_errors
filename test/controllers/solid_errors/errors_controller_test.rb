@@ -136,6 +136,46 @@ class SolidErrors::ErrorsControllerTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label=Tabs] a[href='#{solid_errors.errors_path(scope: :resolved, q: "oof")}']"
   end
 
+  test "the errors list is paginated, latest occurrence first" do
+    list_errors(21)
+
+    get solid_errors.errors_path
+    assert_equal (2..21).map { |n| "error #{n}" }.reverse, listed_messages
+    assert_equal [solid_errors.errors_path(page: 2, scope: :unresolved)] * 2, pagination_hrefs
+
+    get solid_errors.errors_path(page: 2)
+    assert_equal ["error 1"], listed_messages
+  end
+
+  test "errors whose latest occurrences tie are each listed on one page" do
+    list_errors(4)
+    SolidErrors::Occurrence.update_all(created_at: Time.current)
+
+    pages = [1, 2].map do |page|
+      get solid_errors.errors_path(page: page, items: 2)
+      listed_messages
+    end
+
+    assert_equal ["error 4", "error 3", "error 2", "error 1"], pages.flatten
+  end
+
+  test "the pages count each error once and only those in the tab and search being viewed" do
+    list_errors(3)
+    2.times { Rails.error.report(StandardError.new("error 3")) }
+    SolidErrors::Error.find_by(message: "error 1").update!(resolved_at: Time.current)
+
+    get solid_errors.errors_path(q: "error", items: 1)
+
+    assert_select "p", text: "1-1 of 2"
+    assert_equal [solid_errors.errors_path(items: 1, page: 2, q: "error", scope: :unresolved)] * 2, pagination_hrefs
+  end
+
+  test "a list that fits on one page has no pagination" do
+    get solid_errors.errors_path
+
+    assert_select "nav[aria-label=Pages]", count: 0
+  end
+
   test "renaming an error changes its message and nothing else" do
     patch solid_errors.error_path(@error), params: {error: {message: "upstream failed"}}
 
@@ -174,6 +214,14 @@ class SolidErrors::ErrorsControllerTest < ActionDispatch::IntegrationTest
       raise StandardError, "oof"
     rescue => error
       Rails.error.report(error)
+    end
+  end
+
+  # Errors "error 1" to "error count", the last one seen most recently, in place of the one from the setup
+  def list_errors(count)
+    SolidErrors::Error.destroy_all
+    (1..count).each do |n|
+      travel_to(count.minutes.ago + n.seconds + 0.5, with_usec: true) { Rails.error.report(StandardError.new("error #{n}")) }
     end
   end
 
