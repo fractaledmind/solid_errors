@@ -1,26 +1,23 @@
 <%# locals: (page:, query: {}) -%>
-<nav aria-label="Pages">
-  <% if (first_page = page.first) %>
-    <a href="<%= url_for(page: first_page, **query) %>" aria-label="First" class="border border-black text-black bg-white py-1 px-2 cursor-pointer hover:bg-black hover:text-white">&laquo;</a>
+<nav class="row" aria-label="Pages">
+  <% if (target = page.first) %>
+    <a class="button small" href="<%= url_for(page: target, **query) %>" aria-label="First">&laquo;</a>
   <% else %>
-    <a role="link" aria-disabled="true" aria-label="First" class="border text-gray-500 bg-white py-1 px-2">&laquo;</a>
+    <a class="button small" role="link" aria-disabled="true" aria-label="First">&laquo;</a>
   <% end %>
-
-  <% if (prev_page = page.prev) %>
-    <a href="<%= url_for(page: prev_page, **query) %>" aria-label="Previous" class="border border-black text-black bg-white py-1 px-2 cursor-pointer hover:bg-black hover:text-white">&lsaquo;</a>
+  <% if (target = page.prev) %>
+    <a class="button small" href="<%= url_for(page: target, **query) %>" aria-label="Previous">&lsaquo;</a>
   <% else %>
-    <a role="link" aria-disabled="true" aria-label="Previous" class="border text-gray-500 bg-white py-1 px-2">&lsaquo;</a>
+    <a class="button small" role="link" aria-disabled="true" aria-label="Previous">&lsaquo;</a>
   <% end %>
-
-  <% if (next_page = page.next) %>
-    <a href="<%= url_for(page: next_page, **query) %>" aria-label="Next" class="border border-black text-black bg-white py-1 px-2 cursor-pointer hover:bg-black hover:text-white">&rsaquo;</a>
+  <% if (target = page.next) %>
+    <a class="button small" href="<%= url_for(page: target, **query) %>" aria-label="Next">&rsaquo;</a>
   <% else %>
-    <a role="link" aria-disabled="true" aria-label="Next" class="border text-gray-500 bg-white py-1 px-2">&rsaquo;</a>
+    <a class="button small" role="link" aria-disabled="true" aria-label="Next">&rsaquo;</a>
   <% end %>
-
-  <% if (last_page = page.last) %>
-    <a href="<%= url_for(page: last_page, **query) %>" aria-label="Last" class="border border-black text-black bg-white py-1 px-2 cursor-pointer hover:bg-black hover:text-white">&raquo;</a>
+  <% if (target = page.last) %>
+    <a class="button small" href="<%= url_for(page: target, **query) %>" aria-label="Last">&raquo;</a>
   <% else %>
-    <a role="link" aria-disabled="true" aria-label="Last" class="border text-gray-500 bg-white py-1 px-2">&raquo;</a>
+    <a class="button small" role="link" aria-disabled="true" aria-label="Last">&raquo;</a>
   <% end %>
 </nav>

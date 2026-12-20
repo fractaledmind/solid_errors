@@ -1,58 +1,36 @@
 <!DOCTYPE html>
-<html class="h-full">
+<html>
   <head>
     <title>Solid Errors</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
     <%= render "layouts/solid_errors/style", nonce: content_security_policy_nonce %>
   </head>
-  <body class="h-full flex flex-col pb-4">
-    <main class="grow container mx-auto mt-4">
+  <body>
+    <main class="stack">
       <% if defined?(main_app.root_path) %>
-        <%= link_to "← Back to main app", main_app.root_path, class: "text-sm text-blue-500 hover:underline decoration-blue-500" %>
+        <p><%= link_to "← Back to main app", main_app.root_path %></p>
       <% end %>
       <%= content_for?(:content) ? yield(:content) : yield %>
     </main>
 
-    <footer class="container mx-auto py-4 mt-24 text-base flex justify-between items-center border-t">
-      <p>
-        <code><strong>Solid</strong> <em>Errors</em></code>&nbsp;&nbsp;|&nbsp;
-        Made by <a href="https://twitter.com/fractaledmind" class="text-blue-500 hover:underline decoration-blue-500">@fractaledmind</a> and <a href="https://github.com/fractaledmind/solid_errors/graphs/contributors" class="text-blue-500 hover:underline decoration-blue-500">friends</a>! Want to help? It's <a href="https://github.com/fractaledmind/solid_errors" class="text-blue-500 hover:underline decoration-blue-500">open source</a>!
-      </p>
+    <footer>
+      <code><strong>Solid</strong> <em>Errors</em></code>&nbsp;&nbsp;|&nbsp;
+      Made by <a href="https://twitter.com/fractaledmind">@fractaledmind</a> and <a href="https://github.com/fractaledmind/solid_errors/graphs/contributors">friends</a>! Want to help? It's <a href="https://github.com/fractaledmind/solid_errors">open source</a>!
     </footer>
 
-    <div class="fixed top-0 left-0 right-0 text-center py-2">
-      <% if notice.present? %>
-        <p id="notice"
-           class="py-2 px-3 bg-green-50 text-green-500 font-medium rounded-lg inline-block"
-           data-controller="fade">
-          <%= notice %>
-        </p>
-      <% end %>
-
-      <% if alert.present? %>
-        <p id="alert"
-           class="py-2 px-3 bg-red-50 text-red-500 font-medium rounded-lg inline-block"
-           data-controller="fade">
-          <%= alert %>
-        </p>
-      <% end %>
-    </div>
+    <% if notice.present? %>
+      <p id="notice" class="flash" data-controller="fade"><%= notice %></p>
+    <% end %>
+    <% if alert.present? %>
+      <p id="alert" class="flash alert" data-controller="fade"><%= alert %></p>
+    <% end %>
 
     <script nonce="<%= content_security_policy_nonce %>">
-      function fadeOut(element) {
-        element.classList.add('transition-opacity')
-        setTimeout(
-          () => {
-            element.classList.add('opacity-0')
-            element.remove()
-          },
-          2000
-        )
-      }
       document.querySelectorAll('[data-controller="fade"]').forEach(element => {
-        fadeOut(element);
+        setTimeout(() => element.remove(), 2000);
       });
 
       // Backtrace filter toggle functionality
@@ -79,11 +57,9 @@
           const occurrenceButtons = document.querySelectorAll(`[data-occurrence-id="${occurrenceId}"][data-backtrace-toggle]`);
           occurrenceButtons.forEach(btn => {
             if (btn === button) {
-              btn.classList.add('border-blue-500', 'text-blue-500');
-              btn.classList.remove('border-transparent', 'text-gray-500');
+              btn.classList.add('active');
             } else {
-              btn.classList.remove('border-blue-500', 'text-blue-500');
-              btn.classList.add('border-transparent', 'text-gray-500');
+              btn.classList.remove('active');
             }
           });
 
@@ -104,11 +80,9 @@
           document.querySelectorAll('[data-backtrace-toggle]').forEach(btn => {
             const filter = btn.getAttribute('data-backtrace-toggle');
             if (filter === savedFilter) {
-              btn.classList.add('border-blue-500', 'text-blue-500');
-              btn.classList.remove('border-transparent', 'text-gray-500');
+              btn.classList.add('active');
             } else {
-              btn.classList.remove('border-blue-500', 'text-blue-500');
-              btn.classList.add('border-transparent', 'text-gray-500');
+              btn.classList.remove('active');
             }
           });
         }

@@ -1,13 +1,11 @@
 <% titled ||= false %>
 
-<section id="occurrences" class="sm:rounded-md mt-4 -mx-2 sm:mx-0">
+<section id="occurrences" class="stack">
   <% if titled %>
-    <div class="flex justify-between items-center mb-3 border-b">
-      <h2 class="font-bold text-2xl">
-        Occurrences
-      </h2>
-      <div class="flex gap-x-4 pb-2">
-        <p class="text-right">
+    <div class="row between">
+      <h2>Occurrences</h2>
+      <div class="row">
+        <p>
           <% page_count = page.count %>
           <% if page_count.zero? %>
             No occurrences found
@@ -17,23 +15,18 @@
             <strong><%= page.from %>-<%= page.to %></strong> of <strong><%= page_count %></strong>
           <% end %>
         </p>
-
         <%= render "solid_errors/shared/pages", page: page, query: {items: params[:items]} %>
       </div>
     </div>
   <% end %>
 
-  <div class="min-w-full">
+  <div class="card">
     <% if occurrences.any? %>
-      <%= render partial: "solid_errors/occurrences/occurrence",
-            collection: occurrences, as: :occurrence %>
+      <%= render partial: "solid_errors/occurrences/occurrence", collection: occurrences, as: :occurrence %>
     <% else %>
-      <div class="flex items-center justify-center gap-2">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-list-ul" viewBox="0 0 16 16">
+      <p class="pad muted"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-list-ul" viewBox="0 0 16 16">
           <path fill-rule="evenodd" d="M5 11.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5m-3 1a1 1 0 1 0 0-2 1 1 0 0 0 0 2m0 4a1 1 0 1 0 0-2 1 1 0 0 0 0 2m0 4a1 1 0 1 0 0-2 1 1 0 0 0 0 2"/>
-        </svg>
-        <span class="text-2xl">No occurrences yet&hellip;</span>
-      </div>
+        </svg> <span>No occurrences yet&hellip;</span></p>
     <% end %>
   </div>
 </section>

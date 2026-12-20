@@ -1,11 +1,5 @@
-<%= render "solid_errors/errors/error",
-      error: @error,
-      show_actions: true %>
+<p><%= link_to "← Back to errors", errors_path(scope: @error.status) %></p>
 
-<br>
-<br>
+<%= render "solid_errors/errors/error", error: @error, show_actions: true %>
 
-<%= render "solid_errors/occurrences/collection",
-      occurrences: @occurrences,
-      page: @page,
-      titled: true %>
+<%= render "solid_errors/occurrences/collection", occurrences: @occurrences, page: @page, titled: true %>
