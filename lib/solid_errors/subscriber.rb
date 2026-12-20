@@ -24,7 +24,6 @@ module SolidErrors
     def report(error, handled:, severity:, context:, source: nil)
       return if ignore_by_class?(error.class.name)
       reported_with = {error: error, handled: handled, severity: severity, context: context, source: source}
-      # Recorded if it can't be told whether to ignore it, and under its class name if its message can't be chosen
       return if call_setting(:ignore_if, false, **reported_with)
 
       message = call_setting(:recorded_message, nil, **reported_with)
