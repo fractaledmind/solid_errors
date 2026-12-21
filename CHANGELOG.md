@@ -1,6 +1,6 @@
 ## [Unreleased]
 
-- Fix the JSON API breaking boot in apps that declare `API` as an inflection acronym ([@namolnad](https://github.com/fractaledmind/solid_errors/pull/NNN))
+- Fix the JSON API breaking boot in apps that declare `API` as an inflection acronym ([@namolnad](https://github.com/fractaledmind/solid_errors/pull/139))
 
 ## [0.11.0] - 2026-12-16
 
