@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-22
+
 - Fix the JSON API breaking boot in apps that declare `API` as an inflection acronym ([@namolnad](https://github.com/fractaledmind/solid_errors/pull/139))
 - Add `recorded_message` to choose the message recorded for an error, for apps whose exceptions quote user content ([@yshmarov](https://github.com/fractaledmind/solid_errors/pull/130))
 - Paginate the errors list, 20 to a page. An app that overrides `errors/index.html.erb` shows only the first 20 until it renders `solid_errors/shared/pages` ([@yshmarov](https://github.com/fractaledmind/solid_errors/pull/133))
