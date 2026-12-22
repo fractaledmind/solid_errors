@@ -1,6 +1,12 @@
 ## [Unreleased]
 
 - Fix the JSON API breaking boot in apps that declare `API` as an inflection acronym ([@namolnad](https://github.com/fractaledmind/solid_errors/pull/139))
+- Add `recorded_message` to choose the message recorded for an error, for apps whose exceptions quote user content ([@yshmarov](https://github.com/fractaledmind/solid_errors/pull/130))
+- Paginate the errors list, 20 to a page. An app that overrides `errors/index.html.erb` shows only the first 20 until it renders `solid_errors/shared/pages` ([@yshmarov](https://github.com/fractaledmind/solid_errors/pull/133))
+- Restyle the dashboard with about 100 lines of plain CSS in place of Tailwind, and fit it to any screen. See `UPGRADE.md` if your app overrides the views ([@yshmarov](https://github.com/fractaledmind/solid_errors/pull/137))
+- Record an error when an `ignore_if` or `recorded_message` proc raises, which before lost it ([@fractaledmind](https://github.com/fractaledmind/solid_errors/pull/138))
+- Record errors whose message is empty, under their class name, or holds bytes that aren't valid UTF-8, which before were lost ([@yshmarov](https://github.com/fractaledmind/solid_errors/pull/131))
+- Fix the errors list raising on SQLite when an error was last seen on a whole second ([@yshmarov](https://github.com/fractaledmind/solid_errors/pull/135))
 
 ## [0.11.0] - 2026-12-16
 
