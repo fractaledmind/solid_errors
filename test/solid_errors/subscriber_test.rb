@@ -158,6 +158,24 @@ class SolidErrors::SubscriberTest < ActiveSupport::TestCase
     assert_no_match(/Jane Doe/, (SolidErrors::Error.all + SolidErrors::Occurrence.all).map(&:attributes).to_s)
   end
 
+  test "an error is still recorded when the ignore_if proc raises" do
+    SolidErrors.ignore_if = ->(context:, **) { context[:user].confidential? }
+
+    Rails.error.report(StandardError.new("boom"))
+
+    assert_equal ["boom"], SolidErrors::Error.pluck(:message)
+  end
+
+  test "an error is recorded under its class name when the recorded_message proc raises" do
+    SolidErrors.recorded_message = ->(context:, **) { context[:user].confidential? ? "Message withheld" : nil }
+
+    Rails.error.report(ArgumentError.new("Jane Doe is invalid"))
+
+    assert_equal ["ArgumentError"], SolidErrors::Error.pluck(:message)
+    assert_equal 1, SolidErrors::Occurrence.count
+    assert_no_match(/Jane Doe/, (SolidErrors::Error.all + SolidErrors::Occurrence.all).map(&:attributes).to_s)
+  end
+
   test "the default fingerprint is the one earlier versions computed, so upgrading regroups nothing" do
     Rails.error.report(StandardError.new("boom"), severity: :error, source: "application.job")
 

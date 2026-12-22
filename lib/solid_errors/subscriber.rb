@@ -23,9 +23,10 @@ module SolidErrors
 
     def report(error, handled:, severity:, context:, source: nil)
       return if ignore_by_class?(error.class.name)
-      return if SolidErrors.ignore_if.call(error: error, handled: handled, severity: severity, context: context, source: source)
+      reported_with = {error: error, handled: handled, severity: severity, context: context, source: source}
+      return if call_setting(:ignore_if, false, **reported_with)
 
-      message = SolidErrors.recorded_message.call(error: error, handled: handled, severity: severity, context: context, source: source)
+      message = call_setting(:recorded_message, nil, **reported_with)
       error_attributes = {
         exception_class: error.class.name,
         # As Ruby does for an exception raised without a message; an error can't be saved with a blank one
@@ -65,6 +66,14 @@ module SolidErrors
         context[:arguments] ||= parameter_filter.filter(arguments: s(job.arguments))[:arguments] if SolidErrors.record_arguments
       end
       context
+    end
+
+    # Rails only logs what a subscriber raises, so a proc that raises would lose the error being reported
+    def call_setting(name, fallback, **arguments)
+      SolidErrors.public_send(name).call(**arguments)
+    rescue => setting_error
+      Rails.logger&.error("SolidErrors: #{name} raised #{setting_error.class}: #{setting_error.message}")
+      fallback
     end
 
     def parameter_filter
