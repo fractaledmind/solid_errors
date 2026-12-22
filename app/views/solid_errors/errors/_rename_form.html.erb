@@ -1,11 +1,9 @@
 <%# locals: (error:) -%>
 <details>
-  <summary class="text-sm text-gray-500 cursor-pointer">Rename</summary>
-  <%= form_with model: error, scope: :error, url: error_path(error), method: :patch, class: "flex items-center gap-2 mt-4" do |form| %>
+  <summary class="muted">Rename</summary>
+  <%= form_with model: error, scope: :error, url: error_path(error), method: :patch, class: "row" do |form| %>
     <%= form.label :message, class: "sr-only" %>
-    <%= form.text_field :message, required: true, class: "flex-1 border border-gray-300 rounded-lg py-2 px-3" %>
-    <%= form.button type: "submit", class: "inline-flex items-center justify-center gap-2 font-medium cursor-pointer border rounded-lg py-2 px-5 bg-transparent text-blue-500 border-blue-500 hover:ring-blue-200 hover:ring-8" do %>
-      <span>Rename <span class="sr-only">, Error #<%= error.id %></span></span>
-    <% end %>
+    <%= form.text_field :message, required: true %>
+    <%= form.button type: "submit", class: "button" do %>Rename<span class="sr-only">, Error #<%= error.id %></span><% end %>
   <% end %>
 </details>

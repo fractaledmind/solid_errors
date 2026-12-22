@@ -46,6 +46,12 @@ class SolidErrors::ErrorsControllerTest < ActionDispatch::IntegrationTest
     inline_tags.each { |tag| assert_equal nonce, tag["nonce"], tag.to_html[0, 40] }
   end
 
+  test "the dashboard is laid out at the width of the device" do
+    get solid_errors.errors_path
+
+    assert_select "meta[name=viewport][content='width=device-width, initial-scale=1']"
+  end
+
   test "an occurrence reported without a backtrace still renders" do
     # Rails 7 reports exceptions that were never raised without a backtrace
     @error.occurrences.update_all(backtrace: nil)

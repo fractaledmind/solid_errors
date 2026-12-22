@@ -1,51 +1,39 @@
-<div class="mb-6 border-b border-gray-300 flex justify-between items-baseline">
-  <h1 class="font-bold flex items-center text-2xl gap-2">
-    Errors
-  </h1>
-  <nav class="-mb-px flex space-x-8" aria-label="Tabs">
-    <%= link_to errors_path(scope: :unresolved, q: search_query), class: class_names(
-          "inline-flex items-center border-b-2 px-1 py-4 text-sm font-medium",
-          "border-blue-500 text-blue-500" => !error_scope.resolved?,
-          "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700" => error_scope.resolved?) do %>
-      <span class="mr-2"><%= SolidErrors::Error::STATUS_TO_EMOJI[:unresolved] %></span>
-      <span>Unresolved</span>
-    <% end %>
-    <%= link_to errors_path(scope: :resolved, q: search_query), class: class_names(
-          "inline-flex items-center border-b-2 px-1 py-4 text-sm font-medium",
-          "border-blue-500 text-blue-500" => error_scope.resolved?,
-          "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700" => !error_scope.resolved?) do %>
-      <span class="mr-2"><%= SolidErrors::Error::STATUS_TO_EMOJI[:resolved] %></span>
-      <span>Resolved</span>
+<div class="row between">
+  <h1>Errors</h1>
+  <nav class="tabs" aria-label="Tabs">
+    <% %i[unresolved resolved].each do |scope| %>
+      <%= link_to errors_path(scope: scope, q: search_query), class: class_names(active: error_scope == scope.to_s) do %>
+        <%= SolidErrors::Error::STATUS_TO_EMOJI[scope] %> <%= scope.to_s.capitalize %>
+      <% end %>
     <% end %>
   </nav>
 </div>
 
-<%= form_with url: errors_path, method: :get, class: "mb-6 flex items-center gap-2" do |form| %>
+<%= form_with url: errors_path, method: :get, class: "row" do |form| %>
   <%= form.hidden_field :scope, value: error_scope %>
   <%= form.label :q, "Search", class: "sr-only" %>
-  <%= form.search_field :q, value: search_query, placeholder: "Search messages and occurrence context", class: "flex-1 border border-gray-300 rounded-lg py-2 px-3" %>
-  <%= form.submit "Search", name: nil, class: "inline-flex items-center justify-center gap-2 font-medium cursor-pointer border rounded-lg py-2 px-5 bg-gray-100 text-initial border-gray-300 hover:ring-gray-200 hover:ring-8" %>
+  <%= form.search_field :q, value: search_query, placeholder: "Search messages and occurrence context" %>
+  <%= form.submit "Search", name: nil, class: "button" %>
 <% end %>
 
-<table class="min-w-full divide-y divide-gray-300">
-  <thead>
-    <tr>
-      <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-3">Error</th>
-      <th scope="col" class="px-3 py-3.5 text-right text-sm font-semibold text-gray-900">Count</th>
-      <th scope="col" class="px-3 py-3.5 text-right text-sm font-semibold text-gray-900">Last</th>
-      <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-3">
-        <span class="sr-only">Resolve</span>
-      </th>
-    </tr>
-  </thead>
-
-  <tbody class="bg-white">
-    <%= render partial: "solid_errors/errors/row", collection: @errors, as: :error %>
-  </tbody>
-</table>
+<div class="card">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Error</th>
+        <th scope="col" class="number">Count</th>
+        <th scope="col" class="number">Last</th>
+        <th scope="col"><span class="sr-only">Resolve</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <%= render partial: "solid_errors/errors/row", collection: @errors, as: :error %>
+    </tbody>
+  </table>
+</div>
 
 <% if @page.pages > 1 %>
-  <div class="flex justify-between items-center mt-4">
+  <div class="row between">
     <p><strong><%= @page.from %>-<%= @page.to %></strong> of <strong><%= @page.count %></strong></p>
     <%= render "solid_errors/shared/pages", page: @page, query: {scope: error_scope, q: search_query, items: params[:items]} %>
   </div>

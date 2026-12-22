@@ -2,6 +2,14 @@
 
 Follow this guide to upgrade your Solid Errors implementation to the next version
 
+## Solid Errors 0.12.0
+
+The dashboard has a new stylesheet. It no longer includes Tailwind's utility classes, so a view you copied into your app to override it keeps its markup but loses most of its styling.
+
+If you override any of the dashboard's views, under `app/views/solid_errors/` or `app/views/layouts/solid_errors/`, copy the new version of each from the gem and make your changes again. The stylesheet is in `app/views/layouts/solid_errors/_style.html.erb`, and its colours are CSS variables in `:root`, with a dark set under `prefers-color-scheme: dark`.
+
+The error email has its own styles and is unchanged.
+
 ## Solid Errors 0.4.0
 
 We've added a `fingerprint` column to the `solid_errors` table and changed the `exception_class`, `message`, `severity`, and `source` columns to be limitless `text` type columns. This allows the unique index on the table to be on the single `fingerprint` column, which is a SHA256 hash of the `exception_class`, `message`, `severity`, and `source` columns. This change resolves problems with the unique index being too large as well as problems with one of the data columns being truncated. But, it requires a migration to update the `solid_errors` table.
