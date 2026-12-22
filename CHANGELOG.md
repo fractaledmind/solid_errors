@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- Fix the JSON API breaking boot in apps that declare `API` as an inflection acronym ([@namolnad](https://github.com/fractaledmind/solid_errors/pull/139))
+
 ## [0.11.0] - 2026-12-16
 
 - Add a form on the error page to rename an error, which changes the name the dashboard and emails use, not how its occurrences are grouped ([@namolnad](https://github.com/fractaledmind/solid_errors/pull/126))

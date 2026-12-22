@@ -1,5 +1,8 @@
 module SolidErrors
-  module Api
+  # The JSON API, served under /api. Its namespace isn't Api because the host
+  # app's inflections name the engine's constants, and an app that declares
+  # "API" an acronym would look for SolidErrors::API instead.
+  module Remote
     class ErrorsController < ActionController::API
       include ActionController::HttpAuthentication::Token::ControllerMethods
 
