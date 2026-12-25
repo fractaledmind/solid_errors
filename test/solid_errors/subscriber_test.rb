@@ -220,6 +220,22 @@ class SolidErrors::SubscriberTest < ActiveSupport::TestCase
     assert_equal "the app said", SolidErrors::Occurrence.sole.context["message"]
   end
 
+  test "a message with a string key in the context is the one kept" do
+    Rails.error.report(StandardError.new("raised"), context: {"message" => "the app said"})
+
+    assert_equal "the app said", SolidErrors::Occurrence.sole.context["message"]
+  end
+
+  test "later symbol and string keys win at every level of the context" do
+    context = {:job_id => 1, "job_id" => 2, :params => {"id" => 1, :id => 2}}
+
+    Rails.error.report(StandardError.new("raised"), context: context)
+
+    occurrence_context = SolidErrors::Occurrence.sole.context
+    assert_equal 2, occurrence_context["job_id"]
+    assert_equal 2, occurrence_context["params"]["id"]
+  end
+
   test "the fingerprint proc is given the exception" do
     SolidErrors.fingerprint = ->(error:, attributes:) { error.class.name }
 

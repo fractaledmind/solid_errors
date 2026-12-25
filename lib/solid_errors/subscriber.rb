@@ -47,7 +47,7 @@ module SolidErrors
         error_id: record.id,
         backtrace: error.backtrace&.join("\n"),
         # This occurrence's own message, which the error keeps only for the occurrence that created it
-        context: s({message: message}.merge(readable_context(context))),
+        context: s({message: message}.merge(readable_context(context))).deep_stringify_keys,
         opens_error: opens_error
       )
     end
