@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- Record occurrences whose context contains symbol and string keys with the same name.
+
 ## [0.12.0] - 2026-12-22
 
 - Fix the JSON API breaking boot in apps that declare `API` as an inflection acronym ([@namolnad](https://github.com/fractaledmind/solid_errors/pull/139))
